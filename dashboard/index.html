@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <p class="eyebrow">Token launch radar · model radar-2</p>
+      <h1>What would a token be worth?</h1>
+      <p class="lede">Every protocol below records no token. The board ranks them by an implied value
+      derived from the snapshot alone — size, growth, patience, reach — and shows how to farm each one
+      before any token exists. It predicts neither whether nor when a token launches.</p>
+    </div>
+    <dl class="hero-stats" id="hero-stats"></dl>
+  </div>
+  <p class="src" id="src-line"></p>
+</header>
+
+<section class="panel model" id="model-panel" aria-label="The value model">
+  <div class="model-head">
+    <h2>How the value is built</h2>
+    <button id="model-reset" type="button" hidden>Back to the submitted board</button>
+  </div>
+  <p class="formula">implied value = TVL × <span id="f-base">0.22</span> × (1 + growth × <span id="f-growth">0.80</span>)
+    × (0.55 + <span id="f-patience">0.45</span> × min(age, 3y) / 3y) × (1 + 0.05 × extra chains, max 4)</p>
+  <p class="model-note">Growth is the 7-day TVL change, clamped to −50%…+100%. Patience is the no-token
+    premium: the longer a protocol has run with no token, the more pent-up value, saturating at three years.
+    Breadth is reach across chains. The same function scores every row — no name is ever special-cased.</p>
+  <div class="dials">
+    <label>Base multiple <output id="o-base">0.22</output>
+      <input id="d-base" type="range" min="0.10" max="0.40" step="0.01" value="0.22"></label>
+    <label>Growth weight <output id="o-growth">0.80</output>
+      <input id="d-growth" type="range" min="0" max="1.5" step="0.05" value="0.8"></label>
+    <label>Patience range <output id="o-patience">0.45</output>
+      <input id="d-patience" type="range" min="0" max="0.9" step="0.05" value="0.45"></label>
+  </div>
+  <p class="sandbox-note" id="sandbox-note">The dials are a what-if sandbox: moving one re-ranks the board live.
+    The submitted board is the formula at its default dials.</p>
+</section>
+
+<section class="panel controls" aria-label="Filter the board">
+  <label class="search">Search <input id="q" type="search" placeholder="Name or slug…" autocomplete="off"></label>
+  <label>Category <select id="f-category"><option value="">All categories</option></select></label>
+  <label>Chain <select id="f-chain"><option value="">All chains</option></select></label>
+  <label>Min TVL <select id="f-tvl">
+    <option value="0" selected>Any</option><option value="5000000">$5M+</option>
+    <option value="50000000">$50M+</option><option value="100000000">$100M+</option>
+    <option value="1000000000">$1B+</option></select></label>
+  <label class="check"><input id="f-watchlist" type="checkbox"> Watchlist only</label>
+  <label>Sort <select id="f-sort">
+    <option value="rank" selected>Rank</option><option value="implied">Implied value</option>
+    <option value="tvl">TVL</option><option value="growth">7-day change</option>
+    <option value="age">Age</option></select></label>
+  <p class="count" id="count" role="status"></p>
+</section>
+
+<section class="panel detail" id="detail" aria-label="Protocol detail" hidden>
+  <div class="detail-head">
+    <h2 id="d-name"></h2>
+    <button id="d-close" type="button">Close</button>
+  </div>
+  <p class="detail-sub" id="d-sub"></p>
+  <div class="breakdown" id="d-breakdown"></div>
+  <h3>Farm plan — what to do, what it costs, how long it takes</h3>
+  <ol class="steps" id="d-steps"></ol>
+  <p class="detail-warn">This board says what a token would be worth if the protocol's record stayed as it is.
+    It does not predict a launch. “Records no token” means the snapshot carries no token for this protocol —
+    it may still have one the record does not show. Never pay to claim anything.</p>
+</section>
+
+<main id="board" tabindex="-1">
+  <table class="board" id="board-table">
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">7-day</th><th class="num">Age</th>
+      <th class="num">Implied value</th>
+    </tr></thead>
+    <tbody id="board-body"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>No protocol matches these filters.</p>
+</main>
+
+<section class="panel live" aria-label="Already trading, for reference">
+  <h2>Already trading — the market's own values, for reference</h2>
+  <p class="live-note">These protocols already have a token, so they are not ranked. Their market caps are
+    shown to separate what the market already prices from what this board has to estimate.</p>
+  <table class="board live-table">
+    <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">7-day</th></tr></thead>
+    <tbody id="live-body"></tbody>
+  </table>
+</section>
+
+<footer>
+  <p>Snapshot: 758 protocols at or above $5M TVL, fetched from the DefiLlama public API on 2026-11-14.
+  Watchlist: 40 protocols at or above the $50M floor that record no token and are not a wrapped, staked or
+  bridged product. Board: the 40 watchlist protocols plus every rankable pre-token protocol below the floor.</p>
+  <p>Implied values are this entry's own claims, never the market's and never make.fun's. Farm steps are
+  general guidance, not financial advice. Verify every address and link on the protocol's own page.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
